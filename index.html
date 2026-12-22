@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b3a29">
+<title>Mushola Baiturrahman</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="tv">
+ <header>
+  <div><h1>Mushola Baiturrahman</h1><p>Jatimulyo TR I/771 Kricak Tegalrejo Yogyakarta</p></div>
+  <div class="kanan"><b id="masehi"></b><span id="hijri"></span><small id="status"></small></div>
+ </header>
+ <section id="utama">
+  <div id="jam"></div>
+  <div id="mundur"><span id="menuju"></span><b id="sisa"></b></div>
+ </section>
+ <aside>
+  <h2 id="judulImam"></h2>
+  <div id="sorot"><span id="sorotLabel"></span><b id="sorotNama"></b></div>
+  <dl id="imam"></dl>
+  <p id="catatan"></p>
+ </aside>
+ <ol id="kartu"></ol>
+ <footer><div id="jalan"><span></span><span></span></div></footer>
+</main>
+
+<div id="layar" hidden><h2 id="lJudul"></h2><b id="lAngka"></b><p id="lPesan"></p></div>
+<button id="suara">Aktifkan suara</button>
+<button id="gir" aria-label="Pengaturan">⚙</button>
+
+<dialog id="dPin"><form method="dialog">
+ <label>PIN pengurus <input id="pin" type="password" inputmode="numeric" autocomplete="off"></label>
+ <p id="pinSalah"></p>
+ <menu><button type="button" onclick="this.closest('dialog').close()">Batal</button><button id="masuk" value="ok">Buka</button></menu>
+</form></dialog>
+
+<dialog id="dSet"><form id="form">
+ <h2>Pengaturan</h2>
+ <label>Tautan CSV Google Sheets <input name="csv" type="url" placeholder="https://docs.google.com/…output=csv"></label>
+ <label>Teks berjalan <textarea name="teks" rows="2" required></textarea></label>
+ <div class="baris">
+  <label>Lintang <input name="lat" type="number" step="any" min="-60" max="60" required></label>
+  <label>Bujur <input name="lng" type="number" step="any" min="-180" max="180" required></label>
+  <label>Zona <select name="tz"><option value="7">WIB</option><option value="8">WITA</option><option value="9">WIT</option></select></label>
+  <label>Koreksi Hijriah <select name="hijri"><option>-1</option><option>0</option><option>1</option></select></label>
+ </div>
+ <table><thead><tr><th>Waktu<th>Ihtiyat<th>Koreksi ±<th>Iqomah</thead><tbody id="tabel"></tbody></table>
+ <div class="baris">
+  <label>Durasi mode Jumat (menit) <input name="jumat" type="number" min="1" max="90" required></label>
+  <label><input name="imsak" type="checkbox"> Tampilkan Imsak</label>
+  <label><input name="bunyi" type="checkbox"> Bunyi beep</label>
+  <label>PIN baru <input name="pinBaru" inputmode="numeric" pattern="\d{4,8}" placeholder="kosong = tetap"></label>
+ </div>
+ <menu>
+  <button>Simpan</button>
+  <button type="button" id="sinkron">Sinkronkan Sekarang</button>
+  <button type="button" id="ekspor">Ekspor cadangan</button>
+  <button type="button" id="impor">Impor cadangan</button>
+  <button type="button" id="uji">Uji alur azan</button>
+  <button type="button" id="penuh">Layar penuh</button>
+  <button type="button" id="tutup">Tutup</button>
+ </menu>
+ <p id="pesan" role="status"></p>
+ <input id="berkas" type="file" accept=".json" hidden>
+</form></dialog>
+<script src="app.js"></script>
+</body>
+</html>

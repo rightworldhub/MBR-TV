@@ -1,0 +1,16 @@
+{
+  "name": "Mushola Baiturrahman",
+  "short_name": "Baiturrahman",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0b3a29",
+  "theme_color": "#0b3a29",
+  "icons": [{
+    "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230b3a29'/%3E%3Cpath d='M128 400V260q0-70 128-150 128 80 128 150v140z' fill='%23dcbc72'/%3E%3Cpath d='M220 400v-70q0-30 36-55 36 25 36 55v70z' fill='%230b3a29'/%3E%3C/svg%3E",
+    "sizes": "any",
+    "type": "image/svg+xml",
+    "purpose": "any"
+  }]
+}

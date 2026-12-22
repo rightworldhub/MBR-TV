@@ -1,0 +1,71 @@
+:root{--hijau:#0b3a29;--tua:#062619;--putih:#f8f2e2;--emas:#dcbc72;font-size:min(1vw,1.7778vh)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--hijau);color:var(--putih);font-family:"Segoe UI",Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden}
+#tv{width:100vw;height:100vh;display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1.65fr) minmax(0,1fr)}
+header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:2rem;padding:1.1rem 2rem;border-bottom:.2rem solid var(--emas)}
+h1,h2{font-family:Georgia,"Times New Roman",serif;color:var(--emas)}
+h1{font-size:3.2rem;line-height:1.15}
+header p{font-size:1.45rem}
+.kanan{display:flex;flex-direction:column;align-items:flex-end;font-size:1.6rem;white-space:nowrap}
+.kanan b{font-size:2rem}
+#hijri{color:var(--emas)}
+small{font-size:1.1rem;opacity:.85}
+#utama{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:0}
+#jam{font-size:11.5rem;font-weight:700;line-height:1.1;white-space:nowrap}
+#jam i{font-style:normal;font-size:2.4rem;color:var(--emas);margin-left:.8rem}
+#mundur{border:.2rem solid var(--emas);border-radius:1rem;padding:.6rem 3rem;text-align:center;background:var(--tua)}
+#menuju{font-size:2rem;display:block}
+#sisa{font-size:5rem;color:var(--emas);line-height:1.15}
+aside{background:var(--tua);padding:1rem 1.6rem;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:.5rem;justify-content:center}
+aside h2{font-size:2rem}
+#sorot{border-left:.5rem solid var(--emas);padding-left:1rem}
+#sorot span{display:block;font-size:1.4rem}
+#sorot b{font-size:2.8rem;color:var(--emas);line-height:1.15;display:block}
+dl div{display:flex;justify-content:space-between;gap:1rem;font-size:1.7rem;padding:.15rem 0;border-bottom:1px solid #dcbc7244}
+dd{text-align:right;font-weight:600}
+dl .aktif{color:var(--emas)}
+#catatan{font-size:1.2rem}
+#kartu{grid-column:1/-1;display:flex;gap:.7rem;padding:.8rem 1.5rem;list-style:none}
+#kartu li{flex:1;text-align:center;border:.15rem solid #dcbc7266;border-radius:.8rem;padding:.5rem}
+#kartu span{display:block;font-size:1.8rem}
+#kartu b{font-size:3.6rem}
+#kartu .aktif{background:var(--emas);color:var(--tua);border-color:var(--emas)}
+footer{grid-column:1/-1;overflow:hidden;background:var(--tua);border-top:.15rem solid var(--emas);padding:.6rem 0;font-size:2.1rem}
+#jalan{display:flex;width:max-content;animation:geser 30s linear infinite;will-change:transform}
+#jalan span{white-space:pre;min-width:100vw;padding-right:6rem}
+@keyframes geser{to{transform:translate3d(-50%,0,0)}}
+#layar{position:fixed;inset:0;background:var(--tua);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2rem;z-index:2}
+#layar h2{font-size:5rem}
+#lAngka{font-size:17rem;line-height:1.1}
+#lPesan{font-size:3.5rem}
+#layar.tegas{box-shadow:inset 0 0 0 1.5rem var(--emas)}
+#gir,#suara{position:fixed;z-index:3;background:none;border:0;color:var(--putih);cursor:pointer}
+#gir{right:0;bottom:0;font-size:2rem;padding:.5rem;opacity:.25}
+#gir:focus-visible{opacity:1}
+#suara{left:50%;top:.3rem;border:1px solid var(--emas);border-radius:.5rem;padding:.2rem 1rem;font-size:1.1rem}
+dialog{margin:auto;background:var(--putih);color:var(--tua);border:0;border-radius:12px;padding:20px;width:min(720px,94vw);max-height:94vh;overflow:auto;font-size:16px}
+dialog::backdrop{background:#000b}
+dialog h2{color:var(--hijau)}
+label{display:block;margin:8px 0;font-weight:600}
+input:not([type=checkbox]),textarea,select{display:block;width:100%;padding:8px;font:inherit}
+.baris{display:flex;flex-wrap:wrap;gap:12px}
+.baris>label{flex:1 1 130px}
+table{width:100%;text-align:left}
+td input{min-width:60px}
+menu{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+menu button{padding:10px 14px;font:inherit;background:var(--hijau);color:var(--putih);border:0;border-radius:8px}
+#pesan,#pinSalah{margin-top:8px;font-weight:600}
+@media (max-aspect-ratio:4/3){
+ :root{font-size:2.4vw}
+ body{overflow:auto}
+ #tv{height:auto;min-height:100vh;display:block}
+ header{flex-direction:column;text-align:center}
+ .kanan{align-items:center}
+ #utama{padding:2rem 0}
+ #jam{font-size:8rem}
+ #kartu{flex-wrap:wrap}
+ #kartu li{flex:1 1 9rem}
+ #lAngka{font-size:11rem}
+}
+@media (prefers-reduced-motion:reduce){#jalan{animation-duration:90s}}
