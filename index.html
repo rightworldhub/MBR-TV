@@ -1,72 +1,247 @@
 <!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b3a29">
-<title>Mushola Baiturrahman</title>
-<link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<main id="tv">
- <header>
-  <div><h1>Mushola Baiturrahman</h1><p>Jatimulyo TR I/771 Kricak Tegalrejo Yogyakarta</p></div>
-  <div class="kanan"><b id="masehi"></b><span id="hijri"></span><small id="status"></small></div>
- </header>
- <section id="utama">
-  <div id="jam"></div>
-  <div id="mundur"><span id="menuju"></span><b id="sisa"></b></div>
- </section>
- <aside>
-  <h2 id="judulImam"></h2>
-  <div id="sorot"><span id="sorotLabel"></span><b id="sorotNama"></b></div>
-  <dl id="imam"></dl>
-  <p id="catatan"></p>
- </aside>
- <ol id="kartu"></ol>
- <footer><div id="jalan"><span></span><span></span></div></footer>
-</main>
-
-<div id="layar" hidden><h2 id="lJudul"></h2><b id="lAngka"></b><p id="lPesan"></p></div>
-<button id="suara">Aktifkan suara</button>
-<button id="gir" aria-label="Pengaturan">⚙</button>
-
-<dialog id="dPin"><form method="dialog">
- <label>PIN pengurus <input id="pin" type="password" inputmode="numeric" autocomplete="off"></label>
- <p id="pinSalah"></p>
- <menu><button type="button" onclick="this.closest('dialog').close()">Batal</button><button id="masuk" value="ok">Buka</button></menu>
-</form></dialog>
-
-<dialog id="dSet"><form id="form">
- <h2>Pengaturan</h2>
- <label>Tautan CSV Google Sheets <input name="csv" type="url" placeholder="https://docs.google.com/…output=csv"></label>
- <label>Teks berjalan <textarea name="teks" rows="2" required></textarea></label>
- <div class="baris">
-  <label>Lintang <input name="lat" type="number" step="any" min="-60" max="60" required></label>
-  <label>Bujur <input name="lng" type="number" step="any" min="-180" max="180" required></label>
-  <label>Zona <select name="tz"><option value="7">WIB</option><option value="8">WITA</option><option value="9">WIT</option></select></label>
-  <label>Koreksi Hijriah <select name="hijri"><option>-1</option><option>0</option><option>1</option></select></label>
- </div>
- <table><thead><tr><th>Waktu<th>Ihtiyat<th>Koreksi ±<th>Iqomah</thead><tbody id="tabel"></tbody></table>
- <div class="baris">
-  <label>Durasi mode Jumat (menit) <input name="jumat" type="number" min="1" max="90" required></label>
-  <label><input name="imsak" type="checkbox"> Tampilkan Imsak</label>
-  <label><input name="bunyi" type="checkbox"> Bunyi beep</label>
-  <label>PIN baru <input name="pinBaru" inputmode="numeric" pattern="\d{4,8}" placeholder="kosong = tetap"></label>
- </div>
- <menu>
-  <button>Simpan</button>
-  <button type="button" id="sinkron">Sinkronkan Sekarang</button>
-  <button type="button" id="ekspor">Ekspor cadangan</button>
-  <button type="button" id="impor">Impor cadangan</button>
-  <button type="button" id="uji">Uji alur azan</button>
-  <button type="button" id="penuh">Layar penuh</button>
-  <button type="button" id="tutup">Tutup</button>
- </menu>
- <p id="pesan" role="status"></p>
- <input id="berkas" type="file" accept=".json" hidden>
-</form></dialog>
-<script src="app.js"></script>
-</body>
-</html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jam Sholat Mushola Baiturrahman</title><link rel="manifest" href="manifest.json">
+<style>
+:root{--g:#d9b35f;--t:#f3f7f4;--c:rgba(12,66,52,.62);--u:min(1vw,1.78vh)}
+*{box-sizing:border-box;margin:0}
+body{height:100vh;overflow:hidden;background:#04201a;color:var(--t);font:600 calc(var(--u)*1.15) system-ui,sans-serif;display:flex;flex-direction:column;gap:var(--u);padding:var(--u)}
+#bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(at top,#0d4d3c,#031814) center/cover;transition:opacity 1s}
+header{display:flex;align-items:center;justify-content:space-between;gap:var(--u)}
+header>div{flex:1}h1{font:700 calc(var(--u)*2.2) Georgia,serif;color:var(--g)}
+#logo{height:calc(var(--u)*6);object-fit:contain;background:transparent;float:left;margin-right:var(--u)}
+#jam{font:800 calc(var(--u)*6) system-ui;text-align:center;font-variant-numeric:tabular-nums}
+#tgl{text-align:right}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:var(--u)}
+.k{background:var(--c);border:1px solid #d9b35f66;border-radius:var(--u);padding:var(--u);backdrop-filter:blur(8px);position:relative}
+.k:before,.k:after{content:"";position:absolute;width:calc(var(--u)*2);height:calc(var(--u)*2);border:solid var(--g);border-width:3px 0 0 3px;top:4px;left:4px}
+.k:after{transform:rotate(180deg);top:auto;left:auto;bottom:4px;right:4px}
+#hd{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:calc(var(--u)*2);padding:calc(var(--u)*3)}
+.ar{font:calc(var(--u)*3.6)/1.9 "Amiri","Noto Naskh Arabic",serif;color:var(--g);direction:rtl}
+.arti{font-size:calc(var(--u)*1.9)}.b{border:1px solid var(--g);border-radius:99px;padding:.2em 1em;color:var(--g)}
+#kanan{display:flex;flex-direction:column;gap:var(--u);min-height:0;overflow:hidden}
+h2{font-size:calc(var(--u)*1.35);color:var(--g);display:flex;justify-content:space-between;gap:1em;margin-bottom:.5em}
+h2 small{color:var(--t);font-size:.65em}
+.grid{display:grid;gap:.5em}.grid div{background:#0006;border-radius:.5em;padding:.45em;font-size:calc(var(--u)*1.55);text-align:center}
+.big{font-size:calc(var(--u)*2.6)}
+#waktu{display:grid;grid-template-columns:repeat(6,1fr);gap:calc(var(--u)*.6);text-align:center}
+#waktu .k{padding:.4em}#waktu b{display:block;font-size:calc(var(--u)*2.5)}#waktu .n{border:3px solid var(--g);background:#6b5215cc}
+#label{text-align:center;font-size:.8em;margin-bottom:-.6em}
+#run{overflow:hidden;white-space:nowrap;background:#000a;padding:.4em;font-size:calc(var(--u)*1.5)}
+#run span{display:inline-block;padding-left:100%;animation:j 60s linear infinite}
+@keyframes j{to{transform:translateX(-100%)}}
+#ov{position:fixed;inset:0;z-index:5;background:#031b15;display:none;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);text-align:center}
+#ov .grid{grid-template-columns:repeat(3,auto)}#ov h3{font-size:calc(var(--u)*4);color:var(--g)}
+.ring{width:calc(var(--u)*20);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#031b15 62%,transparent 63%),conic-gradient(var(--g) var(--p),#fff2 0);font-size:calc(var(--u)*5)}
+#gear{position:fixed;top:0;left:0;z-index:8;opacity:0;padding:1em}#gear:hover,#gear:focus{opacity:1}
+#full{position:fixed;top:0;right:0;opacity:.35}
+dialog{width:min(94vw,700px);max-height:92vh;background:#08362b;color:var(--t);border:2px solid var(--g);padding:16px;font-size:15px}
+dialog label{display:block;margin:8px 0}dialog textarea,dialog input:not([type=checkbox]),dialog select{width:100%;padding:6px}
+button{padding:.5em 1em;cursor:pointer}
+@media(orientation:portrait){:root{--u:min(1.7vw,1vh)}main{grid-template-columns:1fr;grid-template-rows:2fr 3fr}header{flex-wrap:wrap;justify-content:center}#waktu{grid-template-columns:repeat(3,1fr)}}
+header.k{padding:calc(var(--u)*1.2) calc(var(--u)*2)}#jam{line-height:1}#dtk{text-shadow:0 0 18px #d9b35f88}#jam small{font-size:calc(var(--u)*1.5);margin-left:.4em;opacity:.7}#jam div{font:500 calc(var(--u)*1.4) system-ui;opacity:.8}
+#tgl{font-size:calc(var(--u)*1.8)}#tgl span{color:var(--g);font-size:.8em}#nama{text-transform:uppercase;line-height:1.15}
+main{grid-template-columns:1.6fr 1fr;grid-template-rows:minmax(0,1fr)}#hd{border:2px solid #d9b35faa;box-shadow:inset 0 0 40px #d9b35f22}.jd{color:var(--g);font-size:calc(var(--u)*2)}
+#kanan{background:#0b3a2e88;border:1px solid #d9b35f44;border-radius:var(--u);padding:var(--u)}#kanan .k{padding:calc(var(--u)*.8) var(--u)}#kanan .k:before,#kanan .k:after{display:none}#saldo .big{color:var(--g);font-size:calc(var(--u)*3.6)}
+#waktu{gap:calc(var(--u)*1.4)}#waktu .k{padding:.6em .4em .9em;text-transform:uppercase}#waktu b{font-size:calc(var(--u)*3.2)}#waktu .n{box-shadow:0 0 22px #d9b35f99}#waktu .n b{color:#ffdf8a}
+#waktu small{position:absolute;left:50%;bottom:-.7em;transform:translateX(-50%);white-space:nowrap;background:var(--g);color:#201800;border-radius:6px;padding:0 .6em;text-transform:none}
+#label{margin:0 auto!important;border:1px solid #fff3;border-radius:6px;padding:.1em 1em}
+@media(orientation:portrait){main{grid-template-columns:1fr;grid-template-rows:2fr 3fr}}
+header>div:first-child{display:grid;grid-template-columns:auto 1fr;column-gap:var(--u);align-items:center}#logo{grid-row:span 2;float:none;margin:0}#alamat{font-size:.85em;grid-column:2}
+#full{background:none;border:0;color:#fff;font-size:11px}
+#kanan{gap:calc(var(--u)*.6)}#kanan>*{flex:none}#saldo .big{font-size:calc(var(--u)*2.8)}#saldo p{font-size:.85em}#imam .grid div{padding:.2em;font-size:calc(var(--u)*1.35)}#imam h2{margin-bottom:.3em;font-size:calc(var(--u)*1.2)}#imam>small{display:block;font-size:.72em;line-height:1.3}
+#imam .grid div{white-space:nowrap;font-size:calc(var(--u)*1.12)}#kanan h2{margin-bottom:.2em}#kanan #saldo .big{font-size:calc(var(--u)*2.3)}#kanan>.k{padding:calc(var(--u)*.45) calc(var(--u)*.8)}#kanan #qris{font-size:.8em}#agenda p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.8em}header.k{padding-block:calc(var(--u)*.6)}#dtk{font-size:.9em}#waktu .k{padding:.3em .3em .7em}
+.k:before,.k:after{display:none}
+.k{background:linear-gradient(150deg,#2a4f44cc,#0d2a25dd);border:1px solid #c9a85c99;box-shadow:inset 0 0 0 4px #0003,0 6px 18px #0007}
+header.k{box-shadow:inset 0 0 0 3px #0005,inset 0 0 0 4px #c9a85c44,0 6px 18px #0007}
+#hd{isolation:isolate;border:2px solid #d9b35f;box-shadow:inset 0 0 0 5px #0d2a25,inset 0 0 0 6px #c9a85c88,0 6px 18px #0007}
+#hd:before{content:"";display:block;position:absolute;inset:8px;z-index:-1;border:0;width:auto;height:auto;transform:none;background:var(--bintang);opacity:.3;-webkit-mask:linear-gradient(90deg,#000,#0000 22%,#0000 78%,#000);mask:linear-gradient(90deg,#000,#0000 22%,#0000 78%,#000)}
+.jd:after,#hd>p:last-child:before{content:"";display:block;width:calc(var(--u)*20);height:calc(var(--u)*1.9);margin:auto;background:var(--garis) center/contain no-repeat}
+#waktu .k{text-shadow:0 2px 4px #0008}#waktu .n{background:linear-gradient(#8a7130dd,#3d3414ee);border:3px solid #f0d58a}
+#run{background:linear-gradient(#4a3c17,#2a220d);border-top:1px solid #c9a85c;margin:0 calc(var(--u)*-1) calc(var(--u)*-1)}
+#run{position:relative;z-index:6}
+#ov{justify-content:space-between;gap:var(--u);padding:var(--u) calc(var(--u)*2);bottom:calc(var(--u)*4);background:linear-gradient(#031812aa,#031812dd),var(--latar) center/cover}
+.bar{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left}.bar>div{flex:1}.bar>div:first-child{display:flex;gap:var(--u);align-items:center}.bar>div:last-child{text-align:right}.bar .jm{font-size:calc(var(--u)*3.2);font-weight:800;text-align:center}
+.ms{display:inline-block;flex:none;width:calc(var(--u)*3.5);height:calc(var(--u)*3.5);background:var(--masjid) center/contain no-repeat;font-style:normal}
+.ms.besar{width:calc(var(--u)*18);height:calc(var(--u)*7);color:var(--g);font-size:calc(var(--u)*2.6);line-height:calc(var(--u)*7);white-space:pre}
+.bingkai{position:relative;width:82%;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--u);border:3px double var(--g);border-radius:calc(var(--u)*3);background:linear-gradient(#17493c,#0b2a24);box-shadow:0 0 30px #d9b35f55,inset 0 0 0 6px #0b2a24,inset 0 0 0 7px #d9b35f88}
+.bingkai:before,.bingkai:after{content:"";position:absolute;inset:12px;background:var(--bintang);opacity:.45;-webkit-mask:radial-gradient(circle at 0 0,#000 12%,#0000 24%),radial-gradient(circle at 100% 100%,#000 12%,#0000 24%);mask:radial-gradient(circle at 0 0,#000 12%,#0000 24%),radial-gradient(circle at 100% 100%,#000 12%,#0000 24%);pointer-events:none}
+.bingkai:after{transform:scaleX(-1)}
+#ov h3{font-size:calc(var(--u)*5);color:#fff6d8;text-shadow:0 0 24px #d9b35f}.bingkai .ar{font-size:calc(var(--u)*2.8);line-height:1.6}
+.pil{background:linear-gradient(#f0d58a,#b8933f);color:#231a02;border-radius:99px;padding:.3em 1.4em;font-weight:800}.pil.gelap{background:#0008;color:var(--t);border:1px solid var(--g)}.emas{color:var(--g);font-size:calc(var(--u)*1.6)}
+.bingkai.iq{width:64%;gap:calc(var(--u)*.6);margin-top:calc(var(--u)*2);justify-content:flex-end}
+.plakat{position:absolute;top:calc(var(--u)*-2);padding:.35em 2.2em;background:linear-gradient(#2a5a4a,#0d2e26);border-block:3px solid var(--g);clip-path:polygon(5% 0,95% 0,100% 50%,95% 100%,5% 100%,0 50%);color:#f0d58a;font-size:calc(var(--u)*2.5);font-weight:800;z-index:1}
+.ring{width:calc(var(--u)*19);border:3px solid #d9b35f88;box-shadow:0 0 30px #d9b35f66;background:radial-gradient(#0b2a24 56%,#0000 57%),repeating-conic-gradient(#d9b35f 0 .6deg,#0000 .6deg 6deg),radial-gradient(#0000 67%,#0b2a24 68%),conic-gradient(#f0d58a var(--p),#fff2 0)}.ring small{display:block;font-size:.25em;opacity:.6}
+.shaf{background:linear-gradient(#6d5a28,#35300f);border:2px solid var(--g);border-bottom:0;border-radius:2em 2em 0 0;padding:.5em 3em;font-size:calc(var(--u)*1.5)}
+.info{display:flex;gap:var(--u);justify-content:center;width:100%}.info .k{text-align:left}.info small{opacity:.65}
+.kotak{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--u);width:100%}.kotak .k{position:relative;text-transform:uppercase}.kotak b{display:block;font-size:calc(var(--u)*2.6)}.kotak .n{border:3px solid #f0d58a;background:#6b5215}.kotak small{display:block;color:#f0d58a}
+dialog{width:min(94vw,1000px);height:88vh;padding:0;border-radius:16px;background:#0c2f27f5;font-size:max(13px,calc(var(--u)*1.1))}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000a}
+dialog header,dialog footer{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid #d9b35f55}dialog header div{flex:1}dialog footer{justify-content:flex-end;border:0;border-top:1px solid #d9b35f55;flex-wrap:wrap}
+.badan{flex:1;min-height:0;display:flex}dialog nav{width:30%;display:flex;flex-direction:column;gap:6px;padding:10px;border-right:1px solid #d9b35f55;overflow:auto}dialog nav button{text-align:left;background:none;border:1px solid #0000}dialog nav button.on{border-color:var(--g);background:#6b521588}
+dialog section{flex:1;overflow:auto;padding:12px}dialog .k{margin-bottom:10px;padding:12px}dialog h2{font-size:1.05em}
+dialog button{color:var(--t);background:#0005;border:1px solid #d9b35f88;border-radius:8px}dialog button.emas{background:linear-gradient(#f0d58a,#c19c49);color:#231a02;font-size:1em;font-weight:800}.lebar{width:100%}
+dialog textarea,dialog input,dialog select{background:#04201a;color:var(--t);border:1px solid #d9b35f55;border-radius:6px}.tiga{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+</style></head><body>
+<div id="bg"></div><button id="gear" aria-label="Pengaturan">⚙</button><button id="full">⛶</button>
+<header class="k"><div><img id="logo" alt="" hidden><h1 id="nama"></h1><p id="alamat"></p></div><div id="jam"><span id="dtk"></span><small>WIB</small><div>Menuju Waktu Sholat</div></div><div id="tgl"></div></header>
+<main><section class="k" id="hd"></section><aside id="kanan"><section class="k" id="saldo"></section><section class="k" id="imam"></section><section class="k" id="qris"></section><section class="k" id="agenda"></section></aside></main>
+<div id="waktu"></div><p id="label"></p><div id="run"><span></span></div><div id="ov"></div>
+<dialog id="adm"></dialog>
+<script>
+const N={t:'Tumirin',s:'Sumanto',j:'Juparno',m:'Mardani',p:'Panut',u:'Mujiyo',g:'Gema H'};
+const f=c=>[...c].map(x=>'Bpk. '+N[x]).join(', ');
+const HARI=['Ahad','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],W=['Subuh','Syuruq','Dzuhur','Ashar','Maghrib','Isya'];
+const defaultImamSchedule={'Imam Dzuhur':f('ujps'),'Imam Ashar':f('jups')};
+['gmjp gmpj jmsu','tsjmp ujpt sptj','pstj mtps jstu','gspj jspt jpus','tjsp spmj sjpt','mtpj jpsu uspm','gmpj gmsp psju'].forEach((s,d)=>s.split(' ').forEach((c,i)=>defaultImamSchedule[`Imam ${['Subuh','Maghrib','Isya'][i]} ${HARI[d]}`]=f(c)));
+const DEF={updatedAt:0,'Nama mushola':'Mushola Baiturrahman','Alamat':'Jatimulyo RT 14/RW 03, Kricak, Tegalrejo, Yogyakarta',
+'Keterangan imam':'Berlaku Mulai: 19 Desember 2026 • Nomor urut bukan merupakan urutan prioritas imam yang bertugas; menyesuaikan kesepakatan atau kesiapan di tempat.',
+...defaultImamSchedule,switchOffsetMinutes:10,
+'Saldo akhir':0,'Pemasukan pekan ini':0,'Pengeluaran pekan ini':0,'Info QRIS/rekening':'Hubungi bendahara mushola',Muadzin:'',
+'Agenda (YYYY-MM-DD|HH:MM|judul|ket)':'',
+'Pengumuman poster (kosong = nonaktif)':'',
+'Hadits (arab|arti|perawi)':`إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ|Sesungguhnya setiap amal tergantung pada niatnya.|HR. Bukhari & Muslim
+صَلَاةُ الْجَمَاعَةِ أَفْضَلُ مِنْ صَلَاةِ الْفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً|Sholat berjamaah lebih utama 27 derajat daripada sholat sendirian.|HR. Bukhari & Muslim
+الطُّهُورُ شَطْرُ الْإِيمَانِ|Bersuci adalah separuh dari iman.|HR. Muslim
+تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ|Senyummu di hadapan saudaramu adalah sedekah bagimu.|HR. Tirmidzi`,
+'Running text':'Mohon luruskan dan rapatkan shaf\nMohon nonaktifkan nada dering ponsel',
+'Latitude':-7.7775,'Longitude':110.3605,'Elevasi':113,'Sudut Subuh':18,'Sudut Isya':18,'Koreksi Hijriah':0,
+'Ihtiyat (Subuh,Syuruq,Dzuhur,Ashar,Maghrib,Isya)':'2,-2,2,2,2,2',
+'Durasi adzan':3,'Iqomah (Subuh,Dzuhur,Ashar,Maghrib,Isya)':'10,7,7,7,7','Durasi sholat':10,'Audio adzan (1/0)':0,
+'URL logo':'','URL latar (satu per baris)':''};
+const $=id=>document.getElementById(id),ls=localStorage;
+const get=(k,d)=>{try{return JSON.parse(ls[k])}catch{return d}},put=(k,v)=>ls[k]=JSON.stringify(v);
+let D={...DEF,...get('data',{})},sim=0,imgs={},last={};
+const E=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),lines=s=>String(s).split('\n').filter(x=>x.trim());
+const set=(id,h)=>{if(last[id]!==h)$(id).innerHTML=last[id]=h};
+const WIB=t=>new Date(t+252e5),p2=n=>String(n).padStart(2,'0'),hm=t=>{const d=WIB(t);return p2(d.getUTCHours())+':'+p2(d.getUTCMinutes())};
+const rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
+// Hisab: posisi matahari, hasil epoch ms (UTC+7)
+function times(day){
+ const r=Math.PI/180,lat=D.Latitude*r,lng=+D.Longitude,base=day*864e5;
+ const d=day+2440587.5-2451545+.5-lng/360,g=(357.529+.98560028*d)*r,q=280.459+.98564736*d;
+ const L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=(23.439-36e-8*d)*r;
+ const ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/r/15,dec=Math.asin(Math.sin(e)*Math.sin(L));
+ const eq=(((q/15-ra)%24)+36)%24-12,noon=19-lng/15-eq;
+ const T=a=>Math.acos((Math.sin(a*r)-Math.sin(lat)*Math.sin(dec))/(Math.cos(lat)*Math.cos(dec)))/r/15;
+ const h=-.833-.0347*Math.sqrt(D.Elevasi),asr=Math.atan(1/(1+Math.tan(Math.abs(lat-dec))))/r;
+ const adj=String(D['Ihtiyat (Subuh,Syuruq,Dzuhur,Ashar,Maghrib,Isya)']).split(',');
+ return [noon-T(-D['Sudut Subuh']),noon-T(h),noon,noon+T(asr),noon+T(h),noon+T(-D['Sudut Isya'])]
+  .map((x,i)=>Math.ceil((base+(x-7)*36e5)/6e4+ +(adj[i]||0))*6e4);
+}
+function events(now){const day=Math.floor((now+252e5)/864e5),a=[];
+ for(let k=-1;k<3;k++)times(day+k).forEach((t,i)=>i!==1&&a.push({t,i,n:W[i],dow:(day+k+4)%7}));return a}
+const names=p=>String(D['Imam '+p.n+(p.i===2||p.i===3?'':' '+HARI[p.dow])]||'').split(',').map(x=>x.trim()).filter(Boolean);
+const list=p=>names(p).map((n,i)=>`<div>${i+1}. ${E(n)}</div>`).join('');
+const title=p=>`${p.n.toUpperCase()} (${HARI[p.dow].toUpperCase()})`;
+function beep(){try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.start();o.stop(a.currentTime+1)}catch{}}
+// Ornamen dan latar (SVG lokal, tampil offline)
+const uri=s=>`url("data:image/svg+xml,${encodeURIComponent(s)}")`,SV='<svg xmlns="http://www.w3.org/2000/svg" ';
+const star='<g fill="none" stroke="#c9a85c" stroke-width="1"><path d="M10 10h28v28H10zM24 4l20 20-20 20L4 24zM0 24h4M44 24h4M24 0v4M24 44v4"/><circle cx="24" cy="24" r="8"/></g>';
+const arch=(x,y,w,h)=>`M${x} ${y+h}V${y+w*.75}C${x} ${y+w*.3} ${x+w*.38} ${y+w*.22} ${x+w/2} ${y}C${x+w*.62} ${y+w*.22} ${x+w} ${y+w*.3} ${x+w} ${y+w*.75}V${y+h}`;
+const jendela=(x,y,w,h)=>`<path d="${arch(x,y,w,h)}" fill="url(#c)"/><path d="${arch(x,y,w,h)}" fill="url(#p)" stroke="#8fae8c" stroke-width="7"/><path d="${arch(x-14,y-20,w+28,h+20)}" fill="none" stroke="#b79a58" stroke-width="3" opacity=".6"/>`;
+const latar=SV+`viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="a" cx=".5" cy=".4" r=".7"><stop stop-color="#2b5a4a"/><stop offset="1" stop-color="#071c18"/></radialGradient><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b9d3b4"/><stop offset="1" stop-color="#1d4a3d"/></linearGradient><pattern id="p" width="48" height="48" patternUnits="userSpaceOnUse">${star}</pattern></defs><rect width="1344" height="756" fill="url(#a)"/><rect width="1344" height="756" fill="url(#p)" opacity=".13"/>`
++[[-30,150,100,440],[92,40,120,560],[1132,40,120,560],[1274,150,100,440],[350,-20,90,230],[904,-20,90,230]].map(a=>jendela(...a)).join('')
++[0,28,56].map(i=>`<path d="${arch(400+i,30+i*1.4,544-i*2,700)}" fill="none" stroke="#b79a58" stroke-width="${5-i/16}" opacity=".45"/>`).join('')
++'<path d="M672 0v250" stroke="#b79a58"/><circle cx="672" cy="290" r="70" fill="#ffd87a" opacity=".1"/><path d="M672 250l16 22-5 34h-22l-5-34z" fill="#e8c46c" opacity=".7"/><rect y="600" width="1344" height="156" fill="#04120f" opacity=".6"/></svg>';
+const garis=SV+'viewBox="0 0 260 24" fill="none" stroke="#d9b35f" stroke-width="1.5"><path d="M0 12h100M160 12h100M100 12q12-12 20 0t-10 4M160 12q-12-12-20 0t10 4M130 2l10 10-10 10-10-10z"/></svg>';
+const masjid=SV+'viewBox="0 0 64 64" fill="#d9b35f"><path d="M16 60V38q0-10 16-22 16 12 16 22v22H36V48q-4-8-8 0v12zM4 60V22l4-8 4 8v38zM52 60V22l4-8 4 8v38z"/></svg>';
+document.documentElement.style.setProperty('--masjid',uri(masjid));
+document.documentElement.style.setProperty('--latar',uri(latar));
+document.documentElement.style.setProperty('--garis',uri(garis));
+document.documentElement.style.setProperty('--bintang',uri(SV+'width="48" height="48">'+star+'</svg>'));
+$('bg').style.backgroundImage=`linear-gradient(#03181266,#03181299),${uri(latar)}`;
+let mode='';
+function tick(){
+ const now=Date.now()+sim,d=WIB(now),ev=events(now);
+ $('dtk').textContent=d.toISOString().slice(11,19);
+ const fmt=(o,t,cal='')=>new Intl.DateTimeFormat('id-ID'+cal,{timeZone:'Asia/Jakarta',...o}).format(t);
+ const hj=now+D['Koreksi Hijriah']*864e5,h0=Math.floor((hj+252e5)/864e5)-Date.UTC(2026,11,10)/864e5;
+ const hijri=h0>=0&&h0<60?`${h0%30+1} ${h0<30?'Rajab':'Syakban'} 1448 H`:fmt({day:'numeric',month:'long',year:'numeric'},hj,'-u-ca-islamic-umalqura');
+ set('tgl',fmt({dateStyle:'full'},now)+'<br><span>'+hijri+'</span>');
+ set('nama',E(D['Nama mushola']).toUpperCase());set('alamat',E(D.Alamat));
+ const logo=imgs.logo||D['URL logo']||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='%23d9b35f'%3E%3Cpath d='M16 60V38q0-10 16-22 16 12 16 22v22H36V48q-4-8-8 0v12zM4 60V22l4-8 4 8v38zM52 60V22l4-8 4 8v38z'/%3E%3C/svg%3E";$('logo').hidden=!logo;if(logo&&$('logo').getAttribute('src')!==logo)$('logo').src=logo;
+ const bg=[...(imgs.bg||[]),...lines(D['URL latar (satu per baris)'])];
+ if(bg.length){const u=`linear-gradient(#021b15cc,#021b15cc),url("${bg[Math.floor(now/2e4)%bg.length]}")`;if(last.bg!==u)$('bg').style.backgroundImage=last.bg=u}
+ const had=lines(D['Hadits (arab|arti|perawi)']).map(x=>x.split('|')),poster=D['Pengumuman poster (kosong = nonaktif)'];
+ const n=had.length+(poster?1:0),s=Math.floor(now/15e3)%(n||1),h=had[s];
+ set('hd','<div class="jd">❖ '+(h?'HADITS SHAHIH':'PENGUMUMAN')+' ❖</div>'+(h?`<p class="ar">${E(h[0])}</p><p class="arti">${E(h[1]||'')}</p><span class="b">${E(h[2]||'')}</span>`:`<p class="arti">${E(poster)}</p>`)+`<p>${Array.from({length:n},(_,i)=>i===s?'●':'○').join(' ')}</p>`);
+ set('saldo',`<h2><span style="margin-right:auto">🕌 LAPORAN SALDO INFAK</span></h2><div class="big">${rp(D['Saldo akhir'])}</div><p>Masuk pekan ini ${rp(D['Pemasukan pekan ini'])} | Keluar ${rp(D['Pengeluaran pekan ini'])}</p>`);set('qris','▦ '+E(D['Info QRIS/rekening']));
+ const tg=ev.find(p=>now<p.t+D.switchOffsetMinutes*6e4),c=names(tg).length>4?3:2;
+ set('imam',`<h2>IMAM STANDBY • ${title(tg)}<small class="b">Jadwal berubah setiap waktu sholat</small></h2><div class="grid" style="grid-template-columns:repeat(${c},1fr)">${list(tg)}</div><small>${D.Muadzin?'<b>Muadzin: '+E(D.Muadzin)+'</b> • ':''}Jeda iqomah: ${String(D['Iqomah (Subuh,Dzuhur,Ashar,Maghrib,Isya)']).split(',')[[0,0,1,2,3,4][tg.i]]} menit • Nomor urut bukan urutan prioritas; menyesuaikan kesepakatan/kesiapan di tempat. ${E(D['Keterangan imam'].split('•')[0])}</small>`);
+ const ag=lines(D['Agenda (YYYY-MM-DD|HH:MM|judul|ket)']).map(x=>x.split('|')).filter(a=>a[0]>=d.toISOString().slice(0,10)).sort((a,b)=>(a[0]+a[1]).localeCompare(b[0]+b[1])).slice(0,5);
+ $('agenda').hidden=!ag.length;set('agenda','<h2>Agenda terdekat</h2>'+(ag.map(a=>{const t=new Date(a[0]+'T12:00:00+07:00');return `<p><b>${E(a[2]||'')}</b> — ${isNaN(t)?E(a[0]):fmt({weekday:'long',day:'numeric',month:'short'},t)}, ${E(a[1]||'')} <small>${E(a[3]||'')}</small></p>`}).join('')||'<p>Belum ada agenda.</p>'));
+ const today=times(Math.floor((now+252e5)/864e5)),nx=ev.find(p=>p.t>now),left=m=>{const x=Math.max(0,Math.ceil(m/1000));return (x>=3600?Math.floor(x/3600)+':':'')+p2(Math.floor(x/60)%60)+':'+p2(x%60)};
+ set('label',`Hisab Muhammadiyah -${D['Sudut Subuh']}° | Kota Yogyakarta ▪ Elevasi ${D.Elevasi}m`);
+ const kotak=adz=>W.map((w,i)=>{const on=(adz||W[nx.i])===w;return `<div class="k${on?' n':''}">${w}<b>${hm(today[i])}</b>${on?'<small>'+(adz?'WAKTU ADZAN':'Menuju '+w+' -'+left(nx.t-now))+'</small>':''}</div>`}).join('');
+ set('waktu',kotak());
+ const cur=ev.filter(p=>p.t<=now).pop(),el=now-cur.t,A=D['Durasi adzan']*6e4;
+ const jq=+String(D['Iqomah (Subuh,Dzuhur,Ashar,Maghrib,Isya)']).split(',')[[0,0,1,2,3,4][cur.i]],Q=jq*6e4,S=D['Durasi sholat']*6e4;
+ const m=el<A?'adzan':el<A+Q?'iqomah':el<A+Q+S?'sholat':'';
+ const imam=`Imam standby ${m?cur.n:tg.n}: ${names(m?cur:tg).join(', ')}`;
+ const run=(m==='adzan'?['Mohon tenang dan dengarkan kumandang adzan','Nonaktifkan nada dering ponsel Anda','Berdoa di antara adzan dan iqomah tidak akan tertolak',imam]:m==='iqomah'?['Luruskan dan rapatkan shaf sebelum sholat dimulai','Matikan atau senyapkan nada dering ponsel Anda','Saldo infak mushola: '+rp(D['Saldo akhir']),imam]:[...lines(D['Running text']),imam]).map(E).join(' <b style="color:var(--g)">&nbsp;•&nbsp;</b> ');
+ if(last.run!==run)$('run').firstChild.innerHTML=last.run=run;
+ $('ov').style.display=m?'flex':'none';$('ov').style.background=m==='sholat'?'#000':'';$('ov').style.bottom=m==='sholat'?'0':'';
+ const atas=()=>`<div class="bar k"><div><i class="ms"></i><span><b>${E(D['Nama mushola']).toUpperCase()}</b><br><small>${E(D.Alamat)}</small></span></div><div class="jm">${d.toISOString().slice(11,19)} WIB</div><div>${$('tgl').innerHTML}</div></div>`;
+ const hisab=`Hisab Muhammadiyah -${D['Sudut Subuh']}° | Kota Yogyakarta`;
+ if(m==='adzan')set('ov',`${atas()}<div class="bingkai"><i class="ms besar">((( )))</i><p class="ar">حَيَّ عَلَى الصَّلَاةِ • حَيَّ عَلَى الْفَلَاحِ</p><h3>WAKTUNYA ADZAN ${cur.n.toUpperCase()}</h3><span class="pil">${hisab}</span><p class="emas">Jeda Iqomah dimulai otomatis setelah adzan (${jq} Menit)</p><p>${E(imam)}</p></div><div class="kotak">${kotak(cur.n)}</div>`);
+ if(m==='iqomah')set('ov',`${atas()}<div class="bingkai iq"><div class="plakat">MENUJU IQOMAH ${cur.n.toUpperCase()}</div><div class="ring" style="--p:${(el-A)/Q*100}%"><div>${left(A+Q-el)}<small>MENIT : DETIK</small></div></div><span class="pil gelap">⏱ Jeda Iqomah: <b>${jq} Menit</b></span><div class="shaf"><b>LURUSKAN &amp; RAPATKAN SHAF</b><br><small>Mohon nonaktifkan ponsel dan bersiaplah untuk sholat berjamaah</small></div></div><div class="info"><div class="k"><small>IMAM STANDBY</small><br>${names(cur).map(E).join(' • ')}</div>${D.Muadzin?`<div class="k"><small>MUADZIN</small><br>${E(D.Muadzin)}</div>`:''}<div class="k"><small>METODE HISAB</small><br>Muhammadiyah -${D['Sudut Subuh']}° | Yogyakarta</div></div>`);
+ if(m==='sholat')set('ov',`<p style="opacity:.25;font-size:8vw">${hm(now)}</p><p style="opacity:.3;font-size:3vw">Sholat ${cur.n} • ${left(A+Q+S-el)}</p>`);
+ if(m==='adzan'&&mode!=='adzan'&&+D['Audio adzan (1/0)'])beep();mode=m;
+}
+// IndexedDB untuk logo dan latar
+const db=new Promise((ok,no)=>{const q=indexedDB.open('mushola',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>ok(q.result);q.onerror=no});
+const idb=(k,v)=>db.then(x=>new Promise(ok=>{const s=x.transaction('img',v===undefined?'readonly':'readwrite').objectStore('img'),q=v===undefined?s.get(k):s.put(v,k);q.onsuccess=()=>ok(q.result)}));
+['logo','bg'].forEach(k=>idb(k).then(v=>imgs[k]=v));
+const read=file=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(file)});
+async function cut(src,tol){const i=new Image();i.src=src;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);const p=x.getImageData(0,0,c.width,c.height),a=p.data;for(let k=0;k<a.length;k+=4)if(Math.min(a[k],a[k+1],a[k+2])>=255-tol)a[k+3]=0;x.putImageData(p,0,0);return c.toDataURL()}
+// Sinkronisasi: antrean, last-write-wins, backoff
+let fail=0,timer,status='Offline';
+async function sync(){
+ clearTimeout(timer);const url=ls.url;let wait=3e5;
+ if(!navigator.onLine)status='Mode Offline';
+ else if(!url)status='Online • Belum diatur';
+ else try{
+  status='Menyinkronkan...';const q=get('pendingSyncQueue',[]);
+  if(q.length){const r=await(await fetch(url,{method:'POST',body:JSON.stringify({key:ls.key||'',data:q.at(-1)})})).json();if(!r.ok)throw r.error;put('pendingSyncQueue',[])}
+  const r=await(await fetch(url)).json();if(r.updatedAt>D.updatedAt){D={...D,...r};put('data',D)}
+  fail=0;status='Online • Tersinkron';ls.last=Date.now();
+ }catch(e){status='Gagal sinkron: '+(e.message||e);wait=Math.min(3e4*2**fail++,18e5)}
+ timer=setTimeout(sync,wait);if($('st'))$('st').textContent=status;$('full').textContent='⛶ '+status;
+}
+addEventListener('online',sync);addEventListener('offline',sync);
+function save(){D.updatedAt=Date.now();put('data',D);put('pendingSyncQueue',[D]);sync()}
+function tes(menit){const n=Date.now(),p=events(n).find(p=>p.t>n);sim=p.t+menit*6e4-n;$('adm').close();tick();setTimeout(()=>{sim=0},3e4)}
+function admin(){
+ if(prompt('PIN pengurus')!==(ls.pin||'1234'))return;
+ const a=$('adm'),keys=Object.keys(DEF).slice(1);
+ const menu=['Profil & Lokasi','Jadwal Imam','Durasi & Mode Otomatis','Konten & Slide','Background & Gambar','Sinkronisasi & Offline','Simulasi & Backup'];
+ const grup=k=>/^Imam |Keterangan|Muadzin/.test(k)?1:/switch|Durasi|Iqomah|Audio/.test(k)?2:/Saldo|Pemasukan|Pengeluaran|QRIS|Agenda|poster|Hadits|Running/.test(k)?3:/latar/.test(k)?4:0;
+ const isi=g=>keys.map((k,i)=>grup(k)===g?`<label>${E(k==='switchOffsetMinutes'?'Jeda pergantian imam setelah adzan (menit)':k)}<textarea data-k="${i}" rows="${String(D[k]).includes('\n')?5:1}">${E(D[k])}</textarea></label>`:'').join('');
+ const kartu=(t,h)=>`<div class="k"><h2>${t}</h2>${h}</div>`;
+ const hal=[
+  kartu('PROFIL, LOGO & LOKASI',`<label>Logo (PNG/JPG)<input type="file" id="fl" accept="image/*"></label><label><input type="checkbox" id="cut"> Hapus latar putih, toleransi</label><input type="range" id="tol" max="100" value="25"><img id="pv" height="80" alt="" src="${imgs.logo||''}">${isi(0)}<label>PIN baru<input id="pin" type="password" value="${E(ls.pin||'1234')}"></label>`),
+  kartu('JADWAL IMAM STANDBY (pisahkan nama dengan koma)',isi(1)),kartu('DURASI & MODE OTOMATIS',isi(2)),kartu('KONTEN & SLIDE',isi(3)),
+  kartu('BACKGROUND & GAMBAR',`<label>Foto latar (bisa beberapa)<input type="file" id="fb" accept="image/*" multiple></label>${isi(4)}`),
+  kartu('STATUS OFFLINE-FIRST & CACHE',`<div class="tiga"><div class="k">PWA Cache<br><b>${navigator.serviceWorker?.controller?'Siap Offline':'Belum siap'}</b></div><div class="k">Penyimpanan Gambar<br><b>IndexedDB</b></div><div class="k">Antrean Offline<br><b>${get('pendingSyncQueue',[]).length} perubahan</b></div></div>`)+
+  kartu('AUTO-SINKRONISASI CLOUD (GOOGLE SHEETS)',`<label>URL Apps Script Web App<input id="url" value="${E(ls.url||'')}"></label><button id="salin">Salin URL</button><label>Kunci sinkron<input id="key" type="password" value="${E(ls.key||'')}"></label><p>Auto-sync aktif (periksa tiap 5 menit). Terakhir: ${ls.last?new Date(+ls.last).toLocaleString('id-ID'):'belum pernah'}</p><button class="emas lebar" id="sn">⟳ SINKRONKAN SEKARANG</button>`)+
+  kartu('KONFIGURASI METODE HISAB',`Muhammadiyah -${D['Sudut Subuh']}° • Lintang ${D.Latitude}, Bujur ${D.Longitude} • Elevasi ${D.Elevasi} m`),
+  kartu('SIMULASI & BACKUP',`<label>Simulasi (waktu sholat berikutnya)<select id="sm"><option value="">Waktu asli</option><option value="-5">Sebelum adzan</option><option value="0">Saat adzan</option><option value="9">+9 menit</option><option value="10">+10 menit</option></select></label><label>Impor .json<input type="file" id="im" accept=".json"></label>`)];
+ a.innerHTML=`<header><i class="ms"></i><div><b>PANEL PENGATURAN MUSHOLA</b><br><small>${E(D['Nama mushola'])} • PIN aktif</small></div><span class="pil gelap" id="st">${E(status)}</span><button id="no">Tutup ✕</button></header><div class="badan"><nav>${menu.map((t,i)=>`<button data-t="${i}">${t}</button>`).join('')}</nav><section>${hal.map((h,i)=>`<div data-h="${i}">${h}</div>`).join('')}</section></div><footer><button id="ta">▶ Tes Adzan</button><button id="ti">⏱ Tes Iqomah</button><button id="ex">⤓ Export JSON</button><button class="emas" id="ok">✓ Simpan &amp; Terapkan</button></footer>`;
+ const buka=n=>{a.querySelectorAll('[data-h]').forEach(x=>x.hidden=x.dataset.h!=n);a.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t==n))};
+ a.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>buka(x.dataset.t));buka(5);a.showModal();
+ $('salin').onclick=()=>navigator.clipboard?.writeText($('url').value);
+ $('ta').onclick=()=>tes(0);$('ti').onclick=()=>tes(+D['Durasi adzan']);
+ $('fl').onchange=async e=>{let v=await read(e.target.files[0]);if($('cut').checked)v=await cut(v,+$('tol').value);$('pv').src=imgs.logo=v;idb('logo',v)};
+ $('fb').onchange=async e=>{imgs.bg=await Promise.all([...e.target.files].map(read));idb('bg',imgs.bg)};
+ $('ok').onclick=()=>{let ubah=false;a.querySelectorAll('[data-k]').forEach(t=>{const k=keys[t.dataset.k];if(t.value!==t.defaultValue)ubah=true,D[k]=typeof DEF[k]==='number'?Number(t.value):t.value});
+  ls.url=$('url').value.trim();ls.key=$('key').value;ls.pin=$('pin').value||'1234';
+  const v=$('sm').value;sim=0;if(v!==''){const n=Date.now(),p=events(n).find(p=>p.t>n);sim=p.t+v*6e4-n}
+  ubah?save():sync();a.close()};
+ $('sn').onclick=()=>{ls.url=$('url').value.trim();ls.key=$('key').value;sync()};$('no').onclick=()=>a.close();
+ $('ex').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)]));l.download='mushola.json';l.click()};
+ $('im').onchange=async e=>{try{D={...D,...JSON.parse(await e.target.files[0].text())};save();a.close()}catch{alert('Berkas JSON tidak valid')}};
+}
+$('gear').onclick=$('logo').ondblclick=$('nama').ondblclick=admin;
+$('full').onclick=()=>document.documentElement.requestFullscreen();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+setInterval(tick,1000);tick();sync();
+</script></body></html>
